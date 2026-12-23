@@ -1,0 +1,27 @@
+{
+  "name": "corners",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "sha256": "6a9fbbd4faee4f5b131c7b39daf80e540e933bb876174f972bc7539f88da1051",
+      "published": 1798070137,
+      "description": "Counts corners",
+      "license": "MIT",
+      "repository": "",
+      "dependencies": {
+        "zlib_checksum": "^0.1.0"
+      },
+      "caps": [],
+      "proof": {
+        "by": "den",
+        "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "with": {
+          "zlib_checksum": "0.1.0",
+          "zlib_format": "0.1.0",
+          "zlib_lemmas": "0.1.0"
+        }
+      },
+      "yanked": null
+    }
+  ]
+}
