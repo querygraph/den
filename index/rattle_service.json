@@ -1,0 +1,21 @@
+{
+  "name": "rattle_service",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "sha256": "595d5123b538b2a2814eff7401e24e50567c6584d9017ce422f24e87c5323243",
+      "published": 1798122191,
+      "description": "Services and the layers around them, such as timeouts, limits and authorization, for any protocol and runtime",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/by77er/rattle-service",
+      "dependencies": {},
+      "caps": [],
+      "proof": {
+        "by": "publisher",
+        "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "with": {}
+      },
+      "yanked": null
+    }
+  ]
+}
