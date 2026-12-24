@@ -1,0 +1,29 @@
+{
+  "name": "rattle_h2",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "sha256": "80cf9949d296e798b1da9bd4b028d7687e2d566195cd1f9ea2c4ea436dd7dfe9",
+      "published": 1798122217,
+      "description": "HTTP/2, server and client, over any transport",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/by77er/rattle-h2",
+      "dependencies": {
+        "h2_core": "^0.1.0",
+        "rattle_transport": "^0.1.0"
+      },
+      "caps": [
+        "io"
+      ],
+      "proof": {
+        "by": "publisher",
+        "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "with": {
+          "h2_core": "0.1.0",
+          "rattle_transport": "0.1.0"
+        }
+      },
+      "yanked": null
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "h2_core",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "sha256": "142d70465c5f5558cced8f297fd0655943454445c0f1a9670765d944cbe88d09",
+      "published": 1798122195,
+      "description": "The rules of HTTP/2 (RFC 9113) and HPACK (RFC 7541), with no input or output",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/by77er/rattle-h2",
+      "dependencies": {},
+      "caps": [],
+      "proof": {
+        "by": "publisher",
+        "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "with": {}
+      },
+      "yanked": null
+    }
+  ]
+}
