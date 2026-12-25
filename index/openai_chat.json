@@ -1,0 +1,25 @@
+{
+  "name": "openai_chat",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "sha256": "406d64ee03e6703cdbbf070105f4d167c2e889a4fdae0a8357e866dde01f77ad",
+      "published": 1798181550,
+      "description": "Unofficial: requests for the OpenAI chat API and those like it, proved to be the JSON that their spec defines, with no text able to leave its string",
+      "license": "Apache-2.0",
+      "repository": "",
+      "dependencies": {
+        "curl_config": "^0.1.0"
+      },
+      "caps": [],
+      "proof": {
+        "by": "den",
+        "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "with": {
+          "curl_config": "0.1.0"
+        }
+      },
+      "yanked": null
+    }
+  ]
+}
