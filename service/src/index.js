@@ -71,7 +71,7 @@ async function web(env, request, path) {
     const [identities, tokens, releases, names, events] = (await env.DB.batch([
       db('SELECT provider, email FROM identities WHERE account = ? ORDER BY added', id),
       db('SELECT id, name, packages, may_new, expires, used FROM tokens WHERE account = ? AND revoked IS NULL AND expires > ? ORDER BY id DESC', id, now()),
-      db('SELECT id, name, version, state, created FROM releases WHERE account = ? ORDER BY created DESC, rowid DESC LIMIT 50', id),
+      db('SELECT id, name, version, state, why, created FROM releases WHERE account = ? ORDER BY created DESC, rowid DESC LIMIT 50', id),
       db(`SELECT DISTINCT name FROM owners WHERE (kind = 'account' AND who = CAST(CAST(?1 AS INTEGER) AS TEXT))
           OR (kind = 'github' AND who IN (SELECT subject FROM identities WHERE provider = 'github' AND account = ?1)) ORDER BY name`, id),
       db('SELECT at, what FROM events WHERE account = ? ORDER BY id DESC LIMIT 15', id),
@@ -131,7 +131,7 @@ export default {
     }
     return guarded(answer, env)
   },
-  /** Every ten minutes the keeper hears of new uploads. Once a day, what is over goes. */
+  /** Every ten minutes the keeper hears of uploads that need a person. Once a day, what is over goes. */
   async scheduled({cron}, env) {
     if (cron !== DAILY) return tell(env)
     const db = (sql, ...values) => env.DB.prepare(sql).bind(...values)

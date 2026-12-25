@@ -46,11 +46,12 @@ export const handle = (visitor, wrong) => page('Choose a name', html`
 <p><small>Small letters, digits and single hyphens.</small></p><button>Take this name</button></form>`, {visitor, status: wrong ? 400 : 200})
 
 const STATES = {waiting: 'waiting to be proved', ready: 'proved, waiting for a keeper', refused: 'refused', published: 'in the den'}
+const where = r => r.state === 'waiting' && r.why ? 'waiting for a keeper to read it' : STATES[r.state]
 
 export function me(visitor, {identities, tokens, releases, names, events}, env) {
   const missing = Object.keys(PROVIDERS).filter(p => env[`${p.toUpperCase()}_ID`] && !identities.some(i => i.provider === p))
   return page(visitor.handle, html`
-<h2>Releases</h2>${releases.length ? html`<div class="wide"><table>${releases.map(r => html`<tr><td><a href="/r/${r.id}">${r.name} ${r.version}</a></td><td>${STATES[r.state]}</td><td>${day(r.created)}</td></tr>`)}</table></div>` : html`<p>None yet.</p>`}
+<h2>Releases</h2>${releases.length ? html`<div class="wide"><table>${releases.map(r => html`<tr><td><a href="/r/${r.id}">${r.name} ${r.version}</a></td><td>${where(r)}</td><td>${day(r.created)}</td></tr>`)}</table></div>` : html`<p>None yet.</p>`}
 <h2>Your packages</h2>${names.length ? html`<p>${names.map((n, i) => html`${i ? ', ' : ''}<code>${n}</code>`)}</p>` : html`<p>None yet. A name is yours when you first publish it.</p>`}
 <h2>Tokens</h2>${tokens.length > 0 && html`<div class="wide"><table><tr><th>Name</th><th>For</th><th>Until</th><th>Last used</th><th></th></tr>${tokens.map(t => html`<tr><td>${t.name}</td>
 <td>${JSON.parse(t.packages).join(', ') || 'all your packages'}${t.may_new ? ' and new ones' : ''}</td><td>${day(t.expires)}</td><td>${t.used ? day(t.used) : 'never'}</td>
@@ -69,7 +70,7 @@ ${missing.map(p => html`<form method="post" action="/me/logins/${p}"><button>Add
 export const token = (visitor, text) => page('Your new token', html`<p>Copy it now, since we can't show it again. We keep only a hash of it.</p><pre>${text}</pre>
 <p>Run <code>rat login</code> and paste it there. Anybody who has it can publish as you.</p><p><a href="/me">Back to your account</a></p>`, {visitor})
 
-export const release = (visitor, r) => page(`${r.name} ${r.version}`, html`<p>From ${r.handle ?? 'a deleted account'}, ${day(r.created)}: <strong>${STATES[r.state]}</strong>.</p>
+export const release = (visitor, r) => page(`${r.name} ${r.version}`, html`<p>From ${r.handle ?? 'a deleted account'}, ${day(r.created)}: <strong>${where(r)}</strong>.</p>
 ${r.why && html`<h2>${r.state === 'refused' ? 'Why' : 'Notes'}</h2><pre>${r.why}</pre>`}
 <p>SHA-256 <code>${r.sha256}</code></p>${r.state === 'published' && html`<p><a href="https://den.rattle.fast/p/${r.name}.html">See it in the den</a></p>`}`, {visitor})
 

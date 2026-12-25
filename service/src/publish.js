@@ -113,7 +113,7 @@ async function keeper(env, request) {
 export async function waiting(env, request) {
   await keeper(env, request)
   const {results} = await env.DB.prepare(
-    `SELECT releases.id, name, version, sha256, state, meta, handle, account FROM releases LEFT JOIN accounts ON accounts.id = releases.account
+    `SELECT releases.id, name, version, sha256, state, why, meta, handle, account FROM releases LEFT JOIN accounts ON accounts.id = releases.account
      WHERE state IN ('waiting', 'ready') ORDER BY releases.created, releases.rowid LIMIT 200`).all()
   const owners = (await env.DB.prepare(
     `SELECT owners.name, kind, who FROM owners WHERE name IN (SELECT name FROM releases WHERE state IN ('waiting', 'ready'))`).all()).results
@@ -131,9 +131,24 @@ export async function archiveOf(env, request, id) {
 
 const NEXT = {ready: ['waiting'], refused: ['waiting', 'ready'], published: ['ready']}
 
+// The keeper's job looked at it, and it needs a person. This is the reason, for its publisher's page and the keeper's email.
+async function held(env, id, given) {
+  const why = String(given ?? '').trim().slice(0, 8000)
+  if (!why) throw new No(400, 'Say why it waits.')
+  const old = await env.DB.prepare("SELECT why FROM releases WHERE id = ? AND state = 'waiting'").bind(id).first()
+  if (!old) throw new No(409, "It isn't waiting.")
+  await env.DB.batch([
+    env.DB.prepare("UPDATE releases SET why = ? WHERE id = ? AND state = 'waiting'").bind(why, id),
+    // The keeper may have heard that nobody looked at it yet. This is news.
+    ...(old.why ? [] : [env.DB.prepare('DELETE FROM told WHERE release = ?').bind(id)]),
+  ])
+  return Response.json({state: 'waiting'})
+}
+
 export async function verdict(env, request, id) {
   await keeper(env, request)
   const {state, why} = JSON.parse(new TextDecoder().decode(await body(request, 64 << 10)))
+  if (state === 'waiting') return held(env, id, why)
   if (!Object.hasOwn(NEXT, state) || (state === 'refused' && !String(why ?? '').trim())) throw new No(400, 'Say ready, published, or refused and why.')
   const from = NEXT[state]
   const done = await env.DB.prepare(

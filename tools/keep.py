@@ -199,6 +199,15 @@ def job(home, asked):
     return wait, said
 
 
+def held(wait):
+    """Tell the service why these wait. It emails the keeper, and shows it to their publishers."""
+    known = {u["id"]: u for u in inbox.ask("releases")} if wait else {}
+    for which, w in wait.items():
+        why = "; ".join(w["why"])
+        if which in known and known[which]["state"] == "waiting" and known[which].get("why") != why:
+            inbox.ask(f"releases/{which}", {"state": "waiting", "why": why})
+
+
 def tell(home, state):
     """Say it on this Mac once, when something new needs the keeper."""
     place = home / "keep.json"
@@ -231,6 +240,7 @@ def main():
                 state = {"at": int(time.time()), "wait": {}, "published": [], "stopped": None}
                 try:
                     state["wait"], state["published"] = job(home, set(asked))
+                    held(state["wait"])
                 except (Stop, SystemExit, Exception) as error:
                     state["stopped"] = str(error) or repr(error)
                     state["wait"] = (inbox.load(home / "keep.json") or {}).get("wait", {})

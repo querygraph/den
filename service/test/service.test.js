@@ -309,37 +309,57 @@ test('what is over goes', async () => {
   assert.match((await a.go('/me')).text, /<h1>ann/)
 })
 
-test('the keeper gets one email about all that is new, and none twice', async () => {
+test('the keeper gets one email about what needs a person, and none twice', async () => {
   const token = await (await w.person('ann', 7)).token()
   const sent = []
   let down = false
   const env = {DB: w.db, ALERT_TO: 'keeper@example.com', MAIL: {send: async m => { if (down) throw new Error('no mail today'); sent.push(m) }}}
-  await tell(env)
-  assert.equal(sent.length, 0)
+  const id = async name => (await w.db.prepare("SELECT id FROM releases WHERE name = ? AND state = 'waiting'").bind(name).first()).id
+  const hold = async (name, why) => (await keep('releases/' + await id(name), {state: 'waiting', why})).status
+  const late = () => w.db.prepare('UPDATE releases SET created = created - 3600').run()
   await w.upload(token, 'shape')
+  await tell(env)
+  assert.equal(sent.length, 0, 'the job may let it in by itself')
+  // One that is held.
+  assert.equal(await hold('shape', ' '), 400)
+  assert.equal((await w.call('/keep/v1/releases/' + await id('shape'), {method: 'POST', json: {state: 'waiting', why: 'me'}})).status, 401)
+  assert.equal(await hold('shape', 'its name is a single word'), 200)
+  assert.equal((await keep('releases')).said[0].why, 'its name is a single word')
   await tell({...env, ALERT_TO: undefined})
   down = true
   await assert.rejects(tell(env))
   assert.equal(await count('told'), 0, 'what failed is tried again')
   down = false
   await tell(env)
+  assert.equal(await hold('shape', 'its name is a single word; and more'), 200)
+  await late()
   await tell(env)
   assert.equal(sent.length, 1)
-  assert.equal(sent[0].subject, 'The den: shape 1.0.0 waits for you')
+  assert.equal(sent[0].subject, 'The den: shape 1.0.0 needs your yes')
   assert.equal(sent[0].to, 'keeper@example.com')
-  assert.match(sent[0].text, /- shape 1\.0\.0, from ann \(a new name\)\n\nOne upload waits in all/)
-  assert.doesNotMatch(sent[0].text, /ann@example/, 'no address of a publisher')
-  const first = (await w.db.prepare('SELECT id FROM releases').first()).id
+  assert.match(sent[0].text, /- shape 1\.0\.0, from ann: its name is a single word\n/)
+  assert.doesNotMatch(sent[0].text, /ann@example|for an hour/, 'no address of a publisher')
+  const first = await id('shape')
   for (const state of ['ready', 'published']) assert.equal((await keep('releases/' + first, {state})).status, 200)
+  assert.equal((await keep('releases/' + first, {state: 'waiting', why: 'too late'})).status, 409)
+  assert.equal(await count('releases', 'why IS NOT NULL'), 0)
+  // The job doesn't run.
   await w.upload(token, 'shape', '1.1.0')
   await w.upload(token, 'other')
+  await late()
+  await tell(env)
   await tell(env)
   assert.equal(sent.length, 2)
-  assert.equal(sent[1].subject, 'The den: 2 uploads wait for you')
-  assert.match(sent[1].text, /- shape 1\.1\.0, from ann\n- other 1\.0\.0, from ann \(a new name\)\n\n2 uploads wait in all/)
+  assert.equal(sent[1].subject, "The den: 2 uploads aren't checked yet")
+  assert.match(sent[1].text, /for an hour.*\n\n- shape 1\.1\.0, from ann\n- other 1\.0\.0, from ann\n/)
+  // It runs again, and holds one. That is news once.
+  assert.equal(await hold('other', 'its name is a single word'), 200)
+  await tell(env)
+  await tell(env)
+  assert.deepEqual([sent.length, sent[2].subject], [3, 'The den: other 1.0.0 needs your yes'])
+  assert.doesNotMatch(sent[2].text, /shape/)
   // An upload that was decided needs no note any more.
-  const {id} = await w.db.prepare("SELECT id FROM releases WHERE name = 'other'").first()
-  assert.equal((await keep('releases/' + id, {state: 'refused', why: 'a test'})).status, 200)
+  assert.equal((await keep('releases/' + await id('other'), {state: 'refused', why: 'a test'})).status, 200)
   await w.harness.getWorker().scheduled({cron: '17 4 * * *'})
   assert.equal(await count('told'), 1)
   await w.harness.getWorker().scheduled({cron: '*/10 * * * *'})

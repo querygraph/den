@@ -13,7 +13,7 @@ npm test                      # with a made-up GitHub and Google, in Cloudflare'
 node test/try.js              # the same, to click through at http://localhost:8788
 ```
 
-Every ten minutes, the keeper gets one email about the uploads that came since the last. It needs a sending domain at Cloudflare, an address there that is verified, and that address as the secret `ALERT_TO`.
+Every ten minutes, the keeper gets one email about new uploads that need a person: those that `tools/keep.py` held, with its reasons, and those that nobody looked at for an hour. It needs a sending domain at Cloudflare, an address there that is verified, and that address as the secret `ALERT_TO`.
 
 `tools/inbox.py` is the keeper's side. `rat login` and `rat publish` are the publisher's.
 

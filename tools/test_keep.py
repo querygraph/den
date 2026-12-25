@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 import unittest
+from unittest import mock
+
+import keep
 from keep import choose, why_ask
 
 OWNERS = {"shape": {"me": "den:1"}, "shape_draw": {"me": "den:1"}, "zlib_codec": {"you": 27}}
@@ -52,6 +55,22 @@ class Test(unittest.TestCase):
         self.assertRegex(wait["shape_text-1.1.0"]["why"][0], "needs polygon")
         go, wait = choose([one, two, three], {"polygon-1.0.0"}, DEN, OWNERS)
         self.assertEqual((len(go), wait), (3, {}))
+
+    def test_says_why_once(self):
+        there, said = {**upload("polygon"), "why": None}, []
+
+        def ask(path, say=None):
+            if say is None:
+                return [there]
+            said.append((path, say))
+            there["why"] = say["why"]
+
+        wait = {there["id"]: {"why": ["one", "two"]}, "gone": {"why": ["x"]}}
+        with mock.patch.object(keep.inbox, "ask", ask):
+            keep.held(wait)
+            keep.held(wait)
+            keep.held({})
+        self.assertEqual(said, [("releases/polygon-1.1.0", {"state": "waiting", "why": "one; two"})])
 
 
 if __name__ == "__main__":
