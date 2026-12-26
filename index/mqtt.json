@@ -1,0 +1,23 @@
+{
+  "name": "mqtt",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "sha256": "de46611023aa2498386dd64a4c7b710d965c86458a4034acd2c3ccc12a08177d",
+      "published": 1798317827,
+      "description": "Native MQTT 3.1.1 client for Rattle with TCP, clean sessions and QoS 0 and 1",
+      "license": "Apache-2.0",
+      "repository": "",
+      "dependencies": {},
+      "caps": [
+        "io"
+      ],
+      "proof": {
+        "by": "publisher",
+        "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "with": {}
+      },
+      "yanked": null
+    }
+  ]
+}
