@@ -24,7 +24,7 @@ jobs:
           path: new
           persist-credentials: false
       - name: The tests of the checks
-        run: python3 -B base/tools/test_check.py && (test ! -e base/tools/test_keep.py || python3 -B base/tools/test_keep.py)
+        run: python3 -B base/tools/test_check.py && (test ! -e base/tools/test_keep.py || python3 -B base/tools/test_keep.py) && (test ! -e base/tools/test_prove.py || python3 -B base/tools/test_prove.py)
       - name: Whose names, and what changed
         if: github.event_name == 'pull_request'
         env:

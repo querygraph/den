@@ -85,6 +85,35 @@ def git(*words):
     return run("git", *words, cwd=here)
 
 
+def seal(home, shelf, ready):
+    """Make `ready` the next list of the den: its pages, its signature, and every check there is. Nothing goes out yet."""
+    rat = os.environ.get("RAT", "rat")
+    run(rat, "den", "site", ready)
+    run(rat, "den", "sign", ready, "--key", os.environ["DEN_KEY"])
+    run(rat, "den", "check", ready, "--base", shelf)
+    if online() != digest(shelf / "den.signed"):
+        raise Stop("the den changed while this ran")
+    run("sh", home / "preflight.sh", ready, digest(ready / "den.signed"))
+
+
+def send(home, shelf, ready):
+    run("sh", home / "upload.sh", ready, "--really")
+    # From here on it's public. The folder follows at once, so that a later run knows it.
+    old = home / "shelf-before"
+    if old.exists():
+        shutil.rmtree(old)
+    shelf.rename(old)
+    ready.rename(shelf)
+
+
+def arrived(shelf):
+    for n in range(10):
+        if online() == digest(shelf / "den.signed"):
+            return
+        time.sleep(15)
+    raise Stop("it was uploaded, but the den online is still the old one")
+
+
 def choose(uploads, asked, releases, owners):
     """Which go on, and which wait for the keeper with the reasons. What needs one that waits, waits too."""
     go, wait = [], {}
@@ -167,22 +196,10 @@ def job(home, asked):
             inbox.write(base / f"index/{name}.json", index)
         for part in ("index", "pkg"):
             shutil.copytree(base / part, ready / part, dirs_exist_ok=True)
-        rat = os.environ.get("RAT", "rat")
-        run(rat, "den", "site", ready)
-        run(rat, "den", "sign", ready, "--key", os.environ["DEN_KEY"])
-        run(rat, "den", "check", ready, "--base", shelf)
-        if online() != digest(shelf / "den.signed"):
-            raise Stop("the den changed while this ran")
-        run("sh", home / "preflight.sh", ready, digest(ready / "den.signed"))
+        seal(home, shelf, ready)
         for upload in passed:
             inbox.ask(f"releases/{upload['id']}", {"state": "ready"})
-        run("sh", home / "upload.sh", ready, "--really")
-        # From here on it's public. The folder follows at once, so that a later run knows it.
-        old = home / "shelf-before"
-        if old.exists():
-            shutil.rmtree(old)
-        shelf.rename(old)
-        ready.rename(shelf)
+        send(home, shelf, ready)
         inbox.published(shelf)
         for part in ("index", "pkg", "owners"):
             shutil.copytree(base / part, here / part, dirs_exist_ok=True)
@@ -190,12 +207,7 @@ def job(home, asked):
         git("add", "index", "pkg", "owners")
         git("commit", "-qm", f"Take in {', '.join(said)}")
         git("push", "-q", "origin", "HEAD:main")
-        for n in range(10):
-            if online() == digest(shelf / "den.signed"):
-                break
-            time.sleep(15)
-        else:
-            raise Stop("it was uploaded, but the den online is still the old one")
+        arrived(shelf)
     return wait, said
 
 
@@ -217,6 +229,10 @@ def tell(home, state):
     if state["stopped"] and state["stopped"] != before.get("stopped"):
         news.append("The den's job stopped: " + state["stopped"][:150])
     news += [f"{s} is in the den" for s in state["published"]]
+    notify(news)
+
+
+def notify(news):
     if news and sys.platform == "darwin":
         # The words come from strangers' uploads, so they go in as arguments, and never as script.
         subprocess.run(["osascript", "-e", "on run argv", "-e", 'display notification (item 1 of argv) with title "The den"', "-e", "end run",
