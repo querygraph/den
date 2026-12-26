@@ -20,6 +20,26 @@
         }
       },
       "yanked": null
+    },
+    {
+      "version": "0.1.1",
+      "sha256": "6d943c213d02ae6bacb10c6758bc1900b1ab28458c9eb8571374c97d2c81e353",
+      "published": 1798274134,
+      "description": "Unofficial: requests for Cloudflare's API (zones, DNS records, cache, Workers KV) to pipe into curl, proved to be what their spec defines, with no id or value able to leave its place",
+      "license": "Apache-2.0",
+      "repository": "",
+      "dependencies": {
+        "curl_config": "^0.1.0"
+      },
+      "caps": [],
+      "proof": {
+        "by": "den",
+        "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "with": {
+          "curl_config": "0.1.0"
+        }
+      },
+      "yanked": null
     }
   ]
 }
