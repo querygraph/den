@@ -3,11 +3,11 @@
   "versions": [
     {
       "version": "0.1.0",
-      "sha256": "6334a05d9dc3561535ca045d66008f3ee1c1f6f055c87c1e11471567a10a0892",
-      "published": 1798322868,
+      "sha256": "ef22769b7fdeea48845e017fa55b5360ec19537cbfd72c554993c0818ea4dd68",
+      "published": 1798323797,
       "description": "Ferry boarding examples from Blood and Rattle, Side by Side. Decode party sizes, keep groups together, and stop a queue at its first refusal.",
       "license": "Apache-2.0",
-      "repository": "",
+      "repository": "https://github.com/firstpair/brattle",
       "dependencies": {},
       "caps": [],
       "proof": {
