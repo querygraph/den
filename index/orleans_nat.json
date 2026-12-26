@@ -4,14 +4,14 @@
     {
       "version": "0.1.0",
       "sha256": "d5af18c0a1bedcd37f05a9115f4de4e331cf98005cbd247e7088f1278c0771c7",
-      "published": 1798325703,
+      "published": 1798327037,
       "description": "Natural numbers of any size as 32-bit limbs: Karatsuba multiplication, Knuth division, powers, shifts, bit operations, gcd",
       "license": "Apache-2.0",
       "repository": "https://github.com/querygraph/orleans",
       "dependencies": {},
       "caps": [],
       "proof": {
-        "by": "publisher",
+        "by": "den",
         "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
         "with": {}
       },
