@@ -13,10 +13,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
-      # The checks come from main, and the pull request is only looked at.
+      # The checks come from main, and the pull request is only looked at. It's compared with main as it is now: base.sha can be
+      # older, and then what went in meanwhile would pass for a part of the pull request.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          ref: ${{ github.event.pull_request.base.ref || github.sha }}
           path: base
           persist-credentials: false
       - uses: actions/checkout@v4
