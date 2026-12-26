@@ -1,0 +1,49 @@
+{
+  "name": "s3_requests",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "sha256": "238b05f52be02072d11186a56431f2468d9f1caae2b769d6ecc0c2caf6c9fb9e",
+      "published": 1798266604,
+      "description": "Unofficial: signed requests to read, write, list and delete objects in S3, R2 and other stores with S3's API, to pipe into curl, proved to be what their spec defines, with no key able to leave its bucket",
+      "license": "Apache-2.0",
+      "repository": "",
+      "dependencies": {
+        "aws_sigv4": "^0.1.0",
+        "curl_config": "^0.1.0"
+      },
+      "caps": [],
+      "proof": {
+        "by": "den",
+        "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "with": {
+          "aws_sigv4": "0.1.0",
+          "curl_config": "0.1.0"
+        }
+      },
+      "yanked": null
+    },
+    {
+      "version": "0.1.1",
+      "sha256": "d78f5f131e2e9750d7073f01b7dd90db92416eb63ebf1e65c9742efa6f6049fe",
+      "published": 1798274139,
+      "description": "Unofficial: signed requests to read, write, list and delete objects in S3, R2 and other stores with S3's API, to pipe into curl, proved to be what their spec defines, with no key able to leave its bucket",
+      "license": "Apache-2.0",
+      "repository": "",
+      "dependencies": {
+        "aws_sigv4": "^0.1.1",
+        "curl_config": "^0.1.0"
+      },
+      "caps": [],
+      "proof": {
+        "by": "den",
+        "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "with": {
+          "aws_sigv4": "0.1.1",
+          "curl_config": "0.1.0"
+        }
+      },
+      "yanked": null
+    }
+  ]
+}
