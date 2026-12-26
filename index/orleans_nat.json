@@ -3,11 +3,11 @@
   "versions": [
     {
       "version": "0.1.0",
-      "sha256": "c9bab48fef1f5f7533ea1ce683945aa3f381cac1f33641594ca3554e0868b67b",
-      "published": 1798267395,
+      "sha256": "d5af18c0a1bedcd37f05a9115f4de4e331cf98005cbd247e7088f1278c0771c7",
+      "published": 1798325703,
       "description": "Natural numbers of any size as 32-bit limbs: Karatsuba multiplication, Knuth division, powers, shifts, bit operations, gcd",
       "license": "Apache-2.0",
-      "repository": "",
+      "repository": "https://github.com/querygraph/orleans",
       "dependencies": {},
       "caps": [],
       "proof": {
