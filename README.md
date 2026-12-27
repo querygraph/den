@@ -71,7 +71,7 @@ If a package breaks these rules, or a name is yours by right, open an issue.
 ```sh
 tools/keep.py run HOME        # what the job runs: publish what may go in by itself. With an ID, also that upload
 tools/keep.py show HOME       # what waits for the keeper, and why
-tools/prove.py HOME           # the nightly run: prove every scute again and publish the record. With --look it publishes nothing
+tools/prove.py HOME           # the nightly run: prove every scute again, publish the record, and say when a newer Blood is out. With --look it publishes nothing
 tools/inbox.py pull SHELF     # by hand: check and prove the uploads that wait, then read and commit them
 tools/admit.py SHELF          # take in what was merged: prove it, and date it today
 rat den sign SHELF --key KEY  # KEY is never in this repository

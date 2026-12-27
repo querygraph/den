@@ -9,14 +9,17 @@ HOME is the same folder that keep.py has, with the same settings. The proving wo
 publishing at the end holds the den's lock. While HOME/HOLD or ~/.bench-turn exists, somebody needs the machine: then this doesn't
 begin, and a run that has begun stands still, with the prover's container paused, until that is gone.
 
+It also says once when a newer Blood is out than the one that the den's Blood packages were counted with. It doesn't fetch that Blood.
+
 A proof that fails is a result, and goes on the package's page. What keeps the prover from working is none, and changes nothing.
 """
-import fcntl, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
+import fcntl, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time, urllib.request
 
 import inbox, keep
 from keep import Stop
 
 RECORD = "assets/proofs.json"
+BLOOD = "https://api.github.com/repos/anomalyco/blood/releases/latest"
 LONGEST = 4 * 3600
 
 
@@ -99,6 +102,33 @@ def job(home, look):
     return found
 
 
+def newest_blood():
+    """The version of the newest Blood, or None when nobody answers."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(BLOOD, headers={"User-Agent": "den-keeper"}), timeout=30) as answer:
+            tag = str(json.loads(answer.read(1 << 20))["tag_name"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return tag[1:] if re.fullmatch(r"v\d{1,5}\.\d{1,5}\.\d{1,5}", tag) else None
+
+
+def behind(shelf, newest):
+    """The Blood releases that were last counted with an older Blood than this one."""
+    number = lambda version: tuple(map(int, version.split(".")))
+    counts, late = (inbox.load(shelf / RECORD) or {}).get("counts", {}), []
+    for place in sorted((shelf / "blood/index").glob("*.json")):
+        index = inbox.load(place)
+        for release in index["versions"]:
+            if release["yanked"]:
+                continue
+            with_ = [c["compiler"] for c in counts.get(index["name"], []) if c["version"] == release["version"]]
+            said = with_[-1] if with_ else inbox.load(shelf / f"blood/reports/{release['report']}.json")["compiler"]
+            found = re.match(r"blood (\d+\.\d+\.\d+)", said)
+            if not found or number(found[1]) < number(newest):
+                late.append(f"{index['name']} {release['version']}")
+    return late
+
+
 def bad(found):
     return {f"{f['name']} {f['check']['version']}": f["check"]["why"] for f in found if f["check"]["result"] != "proved"}
 
@@ -137,9 +167,15 @@ def main():
         say(f"{len(found)} releases proved again in {(int(time.time()) - now) // 60} min, {len(found) - len(now_bad)} passed")
         for at, why in now_bad.items():
             say(f"  {at}: {why}")
+        newest = newest_blood()
+        late = behind(home / "shelf-published", newest) if newest else []
+        if late:
+            say(f"Blood {newest} is out, and {len(late)} releases weren't counted with it: {', '.join(late)}")
         if how != ["--look"]:
+            if late and state.get("blood") != newest:
+                keep.notify([f"Blood {newest} is out. {len(late)} releases in the den wait to be counted again"])
             keep.notify([f"{at} isn't proved any more" for at in now_bad if at not in state["bad"]] + [f"{at} is proved again" for at in state["bad"] if at not in now_bad])
-            inbox.write(place, {"at": now, "bad": now_bad, "stopped": None})
+            inbox.write(place, {"at": now, "bad": now_bad, "stopped": None, "blood": newest or state.get("blood")})
 
 
 if __name__ == "__main__":

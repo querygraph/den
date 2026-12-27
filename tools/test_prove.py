@@ -42,11 +42,14 @@ class Test(unittest.TestCase):
         for patch in (mock.patch.dict(os.environ, env), mock.patch.object(keep, "notify", self.told.extend)):
             patch.start()
             self.addCleanup(patch.stop)
+        self.blood = None
         self.is_online = lambda: keep.digest(home / "shelf-published/den.signed")
 
     def go(self, *how, **env):
         out = io.StringIO()
         with mock.patch.dict(os.environ, env), mock.patch.object(keep, "online", lambda: self.is_online()), mock.patch.object(
+            prove, "newest_blood", lambda: self.blood
+        ), mock.patch.object(
             sys, "argv", ["prove.py", str(self.home), *how]
         ), contextlib.redirect_stdout(out):
             try:
@@ -126,6 +129,25 @@ class Test(unittest.TestCase):
         self.assertEqual((code, self.did()), (1, ["reprove"]))
         self.assertIn("isn't the den that is online", said)
         self.assertEqual([p.name for p in self.home.iterdir() if p.name.startswith("tmp")], [], "nothing is left behind")
+
+    def test_a_newer_blood_is_told_once(self):
+        shelf = self.home / "shelf-published"
+        for place, value in {
+            "index/ferry": {"name": "ferry", "versions": [{"version": v, "report": "r", "yanked": y} for v, y in (("0.1.0", "old"), ("0.2.0", None))]},
+            "reports/r": {"compiler": "blood 0.0.9 (x)"},
+        }.items():
+            keep.inbox.write(shelf / f"blood/{place}.json", value)
+        self.assertEqual(self.go("--now")[0], 0, "no answer about Blood is no fault")
+        self.blood = "0.0.9"
+        self.assertNotIn("Blood", self.go("--now")[1])
+        self.blood = "0.0.10"
+        for _ in range(2):
+            self.assertIn("Blood 0.0.10 is out, and 1 releases weren't counted with it: ferry 0.2.0", self.go("--now")[1])
+        self.assertEqual(len(self.told), 1)
+        count = lambda blood: {"version": "0.2.0", "compiler": f"blood {blood}"}
+        (shelf / "assets/proofs.json").write_text(json.dumps({"packages": {}, "counts": {"ferry": [count("0.0.9"), count("0.0.10")]}}))
+        self.assertEqual(prove.behind(shelf, "0.0.10"), [])
+        self.assertEqual(prove.behind(shelf, "0.1.0"), ["ferry 0.2.0"])
 
     def test_somebody_elses_record(self):
         place = self.home / "shelf-published/assets"
