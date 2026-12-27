@@ -12,7 +12,7 @@ itself what a package may do, and refuses one whose index says otherwise. So the
 """
 import difflib, fcntl, hashlib, json, os, pathlib, shutil, subprocess, sys, tarfile, tempfile, time, urllib.request
 
-import inbox
+import inbox, people
 
 here = inbox.here
 DEN = "https://den.rattle.fast"
@@ -196,6 +196,7 @@ def job(home, asked):
             inbox.write(base / f"index/{name}.json", index)
         for part in ("index", "pkg"):
             shutil.copytree(base / part, ready / part, dirs_exist_ok=True)
+        people.write(ready, base / "owners")
         seal(home, shelf, ready)
         for upload in passed:
             inbox.ask(f"releases/{upload['id']}", {"state": "ready"})

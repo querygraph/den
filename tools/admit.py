@@ -7,6 +7,8 @@ index it writes back here, to be committed.
 """
 import json, pathlib, shutil, subprocess, sys, time
 
+import people
+
 here, shelf = pathlib.Path(__file__).resolve().parent.parent, pathlib.Path(sys.argv[1]).resolve()
 if not (shelf / "index").is_dir():
     sys.exit(f"{shelf} isn't a den")
@@ -48,6 +50,7 @@ for path in sorted((here / "index").glob("*.json")):
 rat("den", "check", shelf)
 for name, version in new:
     rat("den", "prove", shelf, name, version)
+people.write(shelf)
 rat("den", "site", shelf)
 for path in (shelf / "index").glob("*.json"):
     shutil.copyfile(path, here / "index" / path.name)

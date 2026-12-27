@@ -50,6 +50,8 @@ An upload goes into the den without anybody reading it if it passes every check 
 - its license or the license's text is missing,
 - it needs a package that waits itself.
 
+The den's front page shows who sent something lately: the GitHub login of a pull request, or the name that you chose at publish.rattle.fast. If you'd rather not be shown there, open an issue.
+
 A keeper reads every pull request. The 72 hours that rat waits before it picks a new release begin when it's in the den.
 
 If a pull request's package uses one of the den's Rust crates, GitHub can't prove it, since those aren't here. The check says so, and the keeper proves it.
@@ -74,6 +76,7 @@ tools/keep.py show HOME       # what waits for the keeper, and why
 tools/prove.py HOME           # the nightly run: prove every scute again, publish the record, and say when a newer Blood is out. With --look it publishes nothing
 tools/inbox.py pull SHELF     # by hand: check and prove the uploads that wait, then read and commit them
 tools/admit.py SHELF          # take in what was merged: prove it, and date it today
+tools/people.py SHELF         # write who sent what, for the front page. admit.py and the job do this too
 rat den sign SHELF --key KEY  # KEY is never in this repository
 ```
 
