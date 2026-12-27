@@ -7,6 +7,15 @@ import keep, prove
 
 RAT = """#!/usr/bin/env python3
 import json, os, pathlib, sys, time
+if sys.argv[1] == "setup":
+    assert sys.argv[2:] == ["--show", "--json"]
+    worker = os.environ.get("RAT_WORKER")
+    name = "rat-0123456789abcdef" + ("-" + worker if worker else "")
+    count = os.environ.get("COUNT", os.environ.get("RAT_WORKER_CPUS"))
+    print(json.dumps(dict(format=os.environ.get("SETUP_FORM", "rat-setup-1"),
+                          container=os.environ.get("CONTAINER", name), worker=os.environ.get("NAME", worker), ready=None,
+                          requested_cpus=int(count) if count else None)))
+    sys.exit(0)
 do, shelf = sys.argv[2], pathlib.Path(sys.argv[3])
 log = pathlib.Path(os.environ["LOG"]); log.write_text((log.read_text() if log.exists() else "") + do + "\\n")
 if do == "reprove":
@@ -36,13 +45,15 @@ class Test(unittest.TestCase):
             (home / f"{name}.sh").write_text(f'echo {name} >> "$LOG"\n')
         # A docker that has a container of rat's and one of somebody else's.
         (home / "bin").mkdir()
-        (home / "bin/docker").write_text('#!/bin/sh\n[ "$1" = ps ] && echo "rat-0123456789abcdef other rat-foundation" || echo "$*" >> "$LOG.docker"\n')
+        (home / "bin/docker").write_text('#!/bin/sh\n[ "$1" = ps ] && echo "rat-0123456789abcdef other rat-foundation rat-0123456789abcdef-cp rat-0123456789abcdef-cp-old rat-ffffffffffffffff-cp rat-1111111111111111" || echo "$*" >> "$LOG.docker"\n')
         (home / "bin/docker").chmod(0o755)
         self.log, self.told = home / "log", []
         env = {"RAT": str(home / "rat"), "LOG": str(self.log), "HOW": "good", "DEN_KEY": "k", "HOME": place.name, "PATH": f"{home}/bin:{os.environ['PATH']}"}
         for patch in (mock.patch.dict(os.environ, env), mock.patch.object(keep, "notify", self.told.extend)):
             patch.start()
             self.addCleanup(patch.stop)
+        os.environ.pop("RAT_WORKER", None)
+        os.environ.pop("RAT_WORKER_CPUS", None)
         self.blood = None
         self.is_online = lambda: keep.digest(home / "shelf-published/den.signed")
 
@@ -127,6 +138,47 @@ class Test(unittest.TestCase):
         self.assertEqual((code, self.did()[-1]), (0, "upload"))
         # Whatever is paused when a run begins was left by one that was killed.
         self.assertEqual(docker.read_text().split("\n")[:3], [f"{do} rat-0123456789abcdef" for do in ("unpause", "pause", "unpause")])
+
+    def test_only_the_named_worker_is_resumed(self):
+        code, said = self.go("--look", RAT_WORKER="cp", RAT_WORKER_CPUS="2")
+        self.assertEqual(code, 0, said)
+        self.assertEqual(pathlib.Path(f"{self.log}.docker").read_text().splitlines(), ["unpause rat-0123456789abcdef-cp"])
+
+    def test_unknown_and_inconsistent_setup_do_not_touch_any_container(self):
+        for args in (dict(SETUP_FORM="rat-setup-2"), dict(NAME="other"), dict(COUNT="1"), dict(CONTAINER="rat-0123456789abcdef"),
+                     dict(CONTAINER="rat-0123456789abcdef-cp-old"), dict(CONTAINER="unrelated")):
+            with self.subTest(args=args):
+                code, said = self.go("--look", RAT_WORKER="cp", **args)
+                self.assertEqual(code, 1, said)
+                self.assertEqual(self.did(), [])
+                self.assertFalse(pathlib.Path(f"{self.log}.docker").exists())
+
+    def test_turn_while_the_worker_starts(self):
+        name = "rat-0123456789abcdef-cp"
+        with mock.patch.object(prove, "worker", return_value=name), mock.patch.object(prove, "quiet", side_effect=[True, True, False]), (
+            mock.patch.object(prove.subprocess, "Popen")
+        ) as run, mock.patch.object(keep, "run", side_effect=["", "other", name, "", name, ""]) as docker, mock.patch.object(
+            json, "load", return_value=[]
+        ):
+            process = run.return_value
+            process.returncode = 0
+            process.poll.side_effect = [None, None, None, 0, 0]
+            self.assertEqual(prove.prove(self.home, self.home), [])
+            actions = [call.args for call in docker.call_args_list if call.args[1] != "ps"]
+            self.assertEqual(actions, [("docker", "pause", name), ("docker", "unpause", name)])
+
+    def test_a_pause_error_ends_the_job(self):
+        with mock.patch.object(prove, "worker", return_value="rat-0123456789abcdef-cp"), mock.patch.object(
+            prove, "quiet", return_value=True
+        ), mock.patch.object(prove.subprocess, "Popen") as run, mock.patch.object(
+            prove, "still", side_effect=[False, keep.Stop("pause failed")]
+        ):
+            process = run.return_value
+            process.poll.return_value = None
+            with self.assertRaisesRegex(keep.Stop, "pause failed"):
+                prove.prove(self.home, self.home)
+            process.terminate.assert_called_once()
+            process.wait.assert_called_once()
 
     def test_what_came_in_meanwhile_stays(self):
         self.go("--now", MEANWHILE=str(self.home / "shelf-published/index/new.json"))

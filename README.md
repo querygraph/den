@@ -80,6 +80,15 @@ tools/people.py SHELF         # write who sent what, for the front page. admit.p
 rat den sign SHELF --key KEY  # KEY is never in this repository
 ```
 
+Give the nightly check its own prover on a shared machine. For example, set
+`RAT_WORKER=night` and `RAT_WORKER_CPUS=2` in the environment of `tools/prove.py`.
+Install a rat that understands `rat setup --show --json` with this keeper. The
+keeper asks for the exact name even when using the default worker. It stops if
+it cannot confirm the name and settings. A `HOME/HOLD` directory or a turn in
+`~/.bench-turn` puts off the run, or pauses only this worker until the turn is
+over. Reserve its name for this job, since all processes on that worker pause
+together.
+
 A proof that fails at night goes on the package's page and stays in the record. Nothing is yanked for it: it says that there is no proof with the newest versions, and not that the code is wrong. The author can publish a release that is proved again.
 
 Then upload SHELF, with `den.signed` last, commit what `admit.py` changed here, and run `tools/inbox.py published SHELF`. [service/](service) is the publishing service itself.

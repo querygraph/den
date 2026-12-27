@@ -28,13 +28,34 @@ def quiet(home):
     return next((place for place in (home / "HOLD", pathlib.Path.home() / ".bench-turn") if place.exists()), None)
 
 
-def still(on):
-    """Pause rat's own containers, or let them go on."""
+def worker():
+    """Ask this rat which prover it will use. It can say even while that prover is paused."""
+    setup = json.loads(keep.run(os.environ.get("RAT", "rat"), "setup", "--show", "--json"))
+    if not isinstance(setup, dict) or setup.get("format") != "rat-setup-1":
+        raise Stop("unknown answer to rat setup --show")
+    suffix, limit = os.environ.get("RAT_WORKER"), os.environ.get("RAT_WORKER_CPUS")
+    if suffix is not None and not re.fullmatch("[a-z0-9-]{1,24}", suffix):
+        raise Stop("invalid RAT_WORKER")
+    if limit is not None and (suffix is None or not re.fullmatch("[0-9]+", limit) or not 0 < int(limit) <= 4294967295):
+        raise Stop("invalid RAT_WORKER_CPUS")
+    name = setup.get("container")
+    pattern = "rat-[0-9a-f]{16}" + ("-" + suffix if suffix else "")
+    if not isinstance(name, str) or not re.fullmatch(pattern, name) or setup["worker"] != suffix:
+        raise Stop("rat setup named a different worker")
+    count = setup["requested_cpus"]
+    if (count is not None and type(count) is not int) or count != (int(limit) if limit else None) or setup["ready"] is not None:
+        raise Stop("rat setup didn't confirm the worker settings")
+    return name
+
+
+def still(on, name):
+    """Pause or resume just the prover for this run. It may still be starting."""
     state, do = ("running", "pause") if on else ("paused", "unpause")
-    said = subprocess.run(["docker", "ps", "--filter", f"status={state}", "--format", "{{.Names}}"], capture_output=True, text=True).stdout
-    for name in said.split():
-        if re.fullmatch("rat-[0-9a-f]{16}", name):
-            subprocess.run(["docker", do, name], capture_output=True)
+    names = keep.run("docker", "ps", "--filter", f"status={state}", "--format", "{{.Names}}")
+    if name in names.split():
+        keep.run("docker", do, name)
+        return True
+    return False
 
 
 def copy(shelf, to):
@@ -55,6 +76,9 @@ def releases(said):
 
 def prove(home, shelf):
     """What the prover said about each release: a list of names and checks."""
+    name = worker()
+    # A run that was killed may have left this worker paused.
+    still(False, name)
     with tempfile.TemporaryFile("w+") as out, tempfile.TemporaryFile("w+") as err:
         going = subprocess.Popen([os.environ.get("RAT", "rat"), "den", "reprove", str(shelf), "--json"], stdout=out, stderr=err)
         end, paused = time.time() + LONGEST, False
@@ -62,20 +86,24 @@ def prove(home, shelf):
             while going.poll() is None:
                 if time.time() > end:
                     raise Stop(f"it took more than {LONGEST // 3600} hours")
-                if paused != bool(quiet(home)):
-                    paused = not paused
-                    still(paused)
+                hold = bool(quiet(home))
+                if hold != paused:
+                    changed = still(hold, name)
+                    # If the worker wasn't running, try again on the next poll.
+                    paused = hold and changed
                 try:
                     going.wait(2)
                 except subprocess.TimeoutExpired:
                     pass
         finally:
-            if paused:
-                still(False)
-            # rat ends what it started in the container when it ends itself.
-            if going.poll() is None:
-                going.terminate()
-                going.wait()
+            try:
+                if paused:
+                    still(False, name)
+            finally:
+                # rat ends what it started in the container when it ends itself.
+                if going.poll() is None:
+                    going.terminate()
+                    going.wait()
         out.seek(0), err.seek(0)
         if going.returncode:
             raise Stop(f"rat den reprove failed: {err.read().strip()[-1500:]}")
@@ -160,8 +188,6 @@ def main():
             return say("another run is on")
         if place_ := quiet(home):
             return say(f"put off: {place_} is there, so somebody needs the machine")
-        # A run that was killed may have left it so.
-        still(False)
         try:
             found = job(home, how == ["--look"])
         except (Stop, SystemExit, Exception) as error:
