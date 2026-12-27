@@ -16,6 +16,22 @@
         "with": {}
       },
       "yanked": null
+    },
+    {
+      "version": "0.1.1",
+      "sha256": "98460faa4eac9bc191286aba6a176613a030f39a40c96ebfa7def4f0f0841365",
+      "published": 1798398400,
+      "description": "Reads server-sent events (text/event-stream) as they arrive, proved to give the same events however the stream is split. By Alexy Khrabrov",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/alexy/rattle-scutes",
+      "dependencies": {},
+      "caps": [],
+      "proof": {
+        "by": "den",
+        "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "with": {}
+      },
+      "yanked": null
     }
   ]
 }

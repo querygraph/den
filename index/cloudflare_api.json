@@ -40,6 +40,26 @@
         }
       },
       "yanked": null
+    },
+    {
+      "version": "0.1.2",
+      "sha256": "4b35c9aadfc590e3947d5b52474762226d4f9cd057babfb07ddea8db31b93b2d",
+      "published": 1798398400,
+      "description": "Unofficial: requests for Cloudflare's API (zones, DNS records, cache, Workers KV) to pipe into curl, proved to be what their spec defines, with no id or value able to leave its place. By Alexy Khrabrov",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/alexy/rattle-scutes",
+      "dependencies": {
+        "curl_config": "^0.1.0"
+      },
+      "caps": [],
+      "proof": {
+        "by": "den",
+        "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "with": {
+          "curl_config": "0.1.1"
+        }
+      },
+      "yanked": null
     }
   ]
 }

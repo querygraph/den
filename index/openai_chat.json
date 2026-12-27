@@ -40,6 +40,26 @@
         }
       },
       "yanked": null
+    },
+    {
+      "version": "0.1.2",
+      "sha256": "4d10f87e100512269c0933a4dbc7dea6ef2263c246084495124f5fe98e35da8a",
+      "published": 1798398400,
+      "description": "Unofficial: requests for the OpenAI chat API and those like it, proved to be the JSON that their spec defines, with no text able to leave its string. By Alexy Khrabrov",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/alexy/rattle-scutes",
+      "dependencies": {
+        "curl_config": "^0.1.0"
+      },
+      "caps": [],
+      "proof": {
+        "by": "den",
+        "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "with": {
+          "curl_config": "0.1.1"
+        }
+      },
+      "yanked": null
     }
   ]
 }
