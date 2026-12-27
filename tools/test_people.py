@@ -17,10 +17,10 @@ class Test(unittest.TestCase):
         self.assertEqual([(p["name"], p.get("link")) for p in said], [("me", None), ("me", "https://github.com/me")])
 
     def test_what_the_keeper_knows(self):
-        known = [{"name": "me", "accounts": [27, "den:1"], "drops": ["ferry"]}, {"name": "Rox", "link": "https://a.example/", "roxies": True},
+        known = [{"name": "me", "accounts": [27, "den:1"], "drops": ["ferry"], "voxies": ["tally"]}, {"name": "Rox", "link": "https://a.example/", "roxies": True},
                  {"name": "you", "accounts": ["den:2"], "hide": True}]
         self.assertEqual(self.of({"shape": {"me": 27}, "circle": {"me": "den:1"}, "area": {"you": "den:2"}}, known), {
-            "me": {"scutes": ["circle", "shape"], "drops": ["ferry"], "link": "https://github.com/me"},
+            "me": {"scutes": ["circle", "shape"], "drops": ["ferry"], "voxies": ["tally"], "link": "https://github.com/me"},
             "Rox": {"scutes": [], "link": "https://a.example/", "roxies": True}})
 
     def test_this_den(self):

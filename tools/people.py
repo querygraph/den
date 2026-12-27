@@ -2,8 +2,8 @@
 """Tell the den's pages who sent what: people.py SHELF
 
 It writes SHELF/assets/people.json, from which `rat den site` makes the strip of the latest submitters. Whose a scute is
-comes from owners/. people.json here has the rest, by hand: which accounts are one person's, who sent the Blood packages,
-who makes the roxies, and with "hide" who doesn't want to be shown.
+comes from owners/. people.json here has the rest, by hand: which accounts are one person's, who sent the Blood packages
+(drops) and the OCaml packages (voxies), who makes the roxies, and with "hide" who doesn't want to be shown.
 """
 import json, pathlib, sys
 
@@ -15,7 +15,7 @@ def people(owners, known):
     """`owners` has the accounts of each name: a GitHub login with its number, or a name chosen for the den with `den:N`."""
     out, whose = [], {}
     for one in known:
-        person = {k: one[k] for k in ("name", "link", "drops", "roxies") if k in one} | {"scutes": []}
+        person = {k: one[k] for k in ("name", "link", "drops", "voxies", "roxies") if k in one} | {"scutes": []}
         whose |= {account: person for account in one.get("accounts", [])}
         if not one.get("hide"):
             out.append(person)
