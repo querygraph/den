@@ -44,6 +44,15 @@ def copy(shelf, to):
         shutil.copytree(shelf, to)
 
 
+def releases(said):
+    """The releases in what `rat den reprove --json` says. Up to 0.3.0 it said a bare list."""
+    if isinstance(said, list):
+        return said
+    if said.get("format") != "rat-reprove-1":
+        raise Stop(f"rat den reprove answers in a form that this job doesn't know: {said.get('format')}")
+    return said["releases"]
+
+
 def prove(home, shelf):
     """What the prover said about each release: a list of names and checks."""
     with tempfile.TemporaryFile("w+") as out, tempfile.TemporaryFile("w+") as err:
@@ -70,7 +79,7 @@ def prove(home, shelf):
         out.seek(0), err.seek(0)
         if going.returncode:
             raise Stop(f"rat den reprove failed: {err.read().strip()[-1500:]}")
-        return json.load(out)
+        return releases(json.load(out))
 
 
 def job(home, look):

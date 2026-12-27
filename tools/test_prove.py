@@ -17,7 +17,8 @@ if do == "reprove":
     (shelf / "assets").mkdir(exist_ok=True)
     (shelf / "assets/proofs.json").write_text(json.dumps({"packages": {"a": [result]}}))
     if "MEANWHILE" in os.environ: pathlib.Path(os.environ["MEANWHILE"]).write_text("new")
-    print(json.dumps([{"name": "a", "check": result}]))
+    found, form = [{"name": "a", "check": result}], os.environ.get("FORM", "rat-reprove-1")
+    print(json.dumps(found if form == "list" else {"format": form, "releases": found}))
 if do == "sign": (shelf / "den.signed").write_text("signed " + str(time.time()))
 """
 
@@ -76,6 +77,15 @@ class Test(unittest.TestCase):
         self.go("--now")
         self.assertEqual(len(self.did()), 12)
         self.assertEqual(self.told, [])
+
+    def test_the_form_of_the_answer(self):
+        # An older rat gives a bare list. A form that nobody here knows is no result.
+        self.assertEqual((self.go("--now", FORM="list")[0], self.record()), (0, "proved"))
+        before = (self.home / "shelf-published/den.signed").read_text()
+        code, said = self.go("--now", FORM="rat-reprove-2")
+        self.assertEqual((code, self.did()[-1]), (1, "reprove"))
+        self.assertIn("doesn't know: rat-reprove-2", said)
+        self.assertEqual((self.home / "shelf-published/den.signed").read_text(), before)
 
     def test_a_failure_is_published_and_told_once(self):
         for _ in range(2):
