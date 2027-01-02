@@ -1,0 +1,28 @@
+{
+  "format": "rat-soundness-1",
+  "name": "vacuous-optional",
+  "version": "0.88.0",
+  "module": "vacuous/optional",
+  "origin": "https://github.com/propensive/soundness",
+  "license": "Apache-2.0",
+  "description": "Optional values and Unset. See why a flat optional loses the difference between keep and clear.",
+  "compiler": "Proscala 3.11.0-1290e9d4f654750c-pro-1.13.2",
+  "checker": "Lean 4.37.1",
+  "files": {
+    "Check.scala": "96b9ca837311f5ba9ff9d3f7059f1b72044facfd71258131d99cf39a756af02a",
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "Proof.lean": "05c560e95a97a96d0341cb020a3e4cbfe36930ef7e03f4b420ebd2f0379756ba",
+    "evidence.json": "b897658dda4a080a3a88a7b742a1ac2e175aaf68f4bb5397595ffea5f770264a",
+    "vacuous-optional-0.88.0.jar": "c72a091086ce53cb9e67124fb25c2d2363bfc4962241e0d30279434b8b48e7c8",
+    "vacuous_optional.scala": "023fb911ba0b95029e368899979fd8066cf95b16ba8ca5e5b8db82fb815d6c7f"
+  },
+  "claims": [
+    {
+      "name": "optional_no_decoder",
+      "statement": "For every present old value, a decoder that encodes keep and clear as the same Unset cannot recover both outcomes.",
+      "scope": "Lean model of flat absence with distinct payloads. No Scala or JVM equivalence theorem.",
+      "evidence": "Proof.lean"
+    }
+  ],
+  "tests": 65792
+}

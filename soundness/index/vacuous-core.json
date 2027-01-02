@@ -1,0 +1,23 @@
+{
+  "name": "vacuous-core",
+  "versions": [
+    {
+      "version": "0.88.0",
+      "module": "vacuous/core",
+      "origin": "https://github.com/propensive/soundness",
+      "license": "Apache-2.0",
+      "description": "Operations on optional values. Check when a map and a fold can be combined.",
+      "files": {
+        "Check.scala": "bd2ee0ef551ec5f25912d80521e491ec2eafef89e2464aed38f7e095eb4b4798",
+        "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "Proof.lean": "0df2e54eed2e648d6490ce3dbe27ad469aee981ce65180e5446e6fe02e4b3006",
+        "evidence.json": "d1e04d2e02e3ec99be53f4ae8615be4515d439b737639bd88651da13853e8fd5",
+        "vacuous-core-0.88.0.jar": "d0f18cd3329332e951196074373194285235f240856fc2641ce95386ab442bd7",
+        "vacuous_core.scala": "1095767c8c211bbfa9dcced7a6793ac44ad6140846eab492de97a628d5761a11"
+      },
+      "report": "941436d7a8d8c76ae03d7c1eee0fb0f8b0869ee868bac9c48bbd4fb773e4cd59",
+      "published": 1798866639,
+      "yanked": null
+    }
+  ]
+}

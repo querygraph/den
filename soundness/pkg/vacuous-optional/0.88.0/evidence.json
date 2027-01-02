@@ -1,0 +1,26 @@
+{
+  "name": "optional_no_decoder",
+  "statement": "For every present old value, a decoder that encodes keep and clear as the same Unset cannot recover both outcomes.",
+  "scope": "Lean model of flat absence with distinct payloads. No Scala or JVM equivalence theorem.",
+  "source": "https://github.com/propensive/soundness/blob/0.88.0/lib/vacuous/src/optional/vacuous_optional.scala#L45-L62",
+  "source_sha256": "023fb911ba0b95029e368899979fd8066cf95b16ba8ca5e5b8db82fb815d6c7f",
+  "domain": "256 old values 0..255, each with one keep/clear comparison and 256 sets.",
+  "mutation": "Treat every Unset as keep, losing all explicit clears.",
+  "control": 256,
+  "tests": 65792,
+  "evidence": "Proof.lean",
+  "compiler": "Scala compiler version 3.11.0-1290e9d4f654750c-pro-1.13.2",
+  "flags": [
+    "-Werror",
+    "-release:17",
+    "-experimental"
+  ],
+  "checker": "Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "jdk": "java version \"20.0.2\" 2023-07-18",
+  "lean_result": "'optional_no_decoder' does not depend on any axioms",
+  "jvm_output": "65792 256",
+  "jar_sha256": "c72a091086ce53cb9e67124fb25c2d2363bfc4962241e0d30279434b8b48e7c8",
+  "proof_sha256": "05c560e95a97a96d0341cb020a3e4cbfe36930ef7e03f4b420ebd2f0379756ba",
+  "probe_sha256": "96b9ca837311f5ba9ff9d3f7059f1b72044facfd71258131d99cf39a756af02a",
+  "tools_sha256": "6ffc1d2e6a7100c39493695e827cc27872a00b38664cba9e0ea7971a0124d61d"
+}

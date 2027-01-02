@@ -1,0 +1,26 @@
+{
+  "name": "let_lay_fusion",
+  "statement": "Mapping with let and folding with lay equals one lay with the composed function.",
+  "scope": "Lean model of returned values for pure total functions with non-Unset payloads and mapped values. No JVM equivalence theorem.",
+  "source": "https://github.com/propensive/soundness/blob/0.88.0/lib/vacuous/src/core/vacuous_core.scala#L126-L167",
+  "source_sha256": "1095767c8c211bbfa9dcced7a6793ac44ad6140846eab492de97a628d5761a11",
+  "domain": "Unset or integers 0..255, fallback 0..255, increment then double.",
+  "mutation": "Drop the increment, changing every present result.",
+  "control": 65536,
+  "tests": 65792,
+  "evidence": "Proof.lean",
+  "compiler": "Scala compiler version 3.11.0-1290e9d4f654750c-pro-1.13.2",
+  "flags": [
+    "-Werror",
+    "-release:17",
+    "-experimental"
+  ],
+  "checker": "Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "jdk": "java version \"20.0.2\" 2023-07-18",
+  "lean_result": "'let_lay_fusion' does not depend on any axioms",
+  "jvm_output": "65792 65536",
+  "jar_sha256": "d0f18cd3329332e951196074373194285235f240856fc2641ce95386ab442bd7",
+  "proof_sha256": "0df2e54eed2e648d6490ce3dbe27ad469aee981ce65180e5446e6fe02e4b3006",
+  "probe_sha256": "bd2ee0ef551ec5f25912d80521e491ec2eafef89e2464aed38f7e095eb4b4798",
+  "tools_sha256": "6ffc1d2e6a7100c39493695e827cc27872a00b38664cba9e0ea7971a0124d61d"
+}

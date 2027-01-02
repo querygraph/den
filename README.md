@@ -6,6 +6,48 @@
 
 The den also has Rust crates. [Rox](https://github.com/querygraph/rox) checks those, and they aren't in this repository.
 
+## Soundness modules
+
+The [Soundness shelf](soundness/index) holds two library modules from the [Vacuous project](https://github.com/propensive/soundness/blob/0.88.0/build.tel#L4627-L4646). A **module with proved claims** carries the statement, scope and Lean proof of each claim. The JVM tests exercise the released JAR. The proofs cover hand-written models and establish no equivalence between those models and the bytecode.
+
+| Module | What the model proves | JVM cases |
+| --- | --- | ---: |
+| [`soundness:vacuous-optional`](soundness/pkg/vacuous-optional/0.88.0) | When keep and clear both become `Unset`, no decoder can recover both outcomes for a present value. | 65,792 |
+| [`soundness:vacuous-core`](soundness/pkg/vacuous-core/0.88.0) | For pure total functions and non-`Unset` payloads and mapped values, mapping with `let` then folding with `lay` gives the value of a single composed fold. | 65,792 |
+
+The [0.88.0 JARs](https://github.com/propensive/soundness/releases/tag/0.88.0) and referenced Scala source files come unchanged from Jon Pretty and Propensive OÜ under Apache 2.0. Each folder adds a license, `Proof.lean`, `Check.scala` and `evidence.json` with the source link, tool versions, hashes, test domain and deliberate errors that the tests detected. These modules are native to Soundness. For a Scala conversion, use [Proof Lineage](https://querygraph.ai/proof-lineage/) to record the original behavior, each mapping, and the checks that survived or changed.
+
+### Run a private copy
+
+Use Python 3.10+, curl, a JDK with Java 17 support and Lean 4.37.1. From this repository, build [Rat with Soundness support](https://github.com/querygraph/rat/commit/db7a4b02511b81dfcb5ee478173ba96cfc6f2cbc) and give the demo a new directory outside the checkout.
+
+```sh
+cargo install --locked --git https://github.com/querygraph/rat --rev db7a4b02511b81dfcb5ee478173ba96cfc6f2cbc --root ../demo-rat
+export PATH="$PWD/../demo-rat/bin:$PATH"
+python3 tools/soundness.py --demo ../demo-den
+export RAT_DEN="$PWD/../demo-den/registry"
+export RAT_DEN_KEY="$(cat ../demo-den/den.pub)"
+export RAT_CACHE="$PWD/../demo-den/client-cache"
+rat search soundness:
+rat info soundness:vacuous-core
+rat soundness fetch soundness:vacuous-optional --version 0.88.0 --out ../optional
+python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RAT_DEN"
+```
+
+Open [the local shelf](http://127.0.0.1:8765/soundness/index.html). The demo copies the scutes, checks both modules, admits them with Rat, generates the pages and signs with a disposable key. It then fetches both modules, repeats the checks on the retrieved files, records the rechecks and signs again. It deletes the temporary secret key and leaves the public key beside the registry.
+
+### Check a release
+
+Review [the worker](tools/soundness.py), its two pinned [reports](soundness/reports) and the [tool lock](tools/soundness.lock) before running it. The first run downloads missing dependencies into `~/.cache/den-soundness`. Use `--cache DIR` for a prefilled cache. The worker accepts only the reviewed files. Rat itself checks signatures and hashes without running the submitted code.
+
+```sh
+python3 tools/soundness.py                        # check the files in this checkout
+python3 tools/soundness.py --input ../demo-den/fetched  # repeat on both Rat downloads
+python3 tools/soundness.py --stage ../checked    # prepare both intake folders
+```
+
+Run the worker away from the signing key. After a successful run, use `rat den soundness SHELF ../checked/vacuous-optional` and `rat den soundness SHELF ../checked/vacuous-core` on a working copy of the current Den. Run `rat den check SHELF --base PREVIOUS` and `rat den site SHELF` before the normal keeper signing and upload. For an existing release use `rat den recount` after a fresh check. The scute intake job does not import this shelf.
+
 ## Publish a scute
 
 1. Log in at [publish.rattle.fast](https://publish.rattle.fast) with GitHub or Google.
@@ -69,6 +111,8 @@ A proof says that the code keeps its contracts. It doesn't say that the contract
 If a package breaks these rules, or a name is yours by right, open an issue.
 
 ## For the keeper
+
+Alexy Khrabrov is the public Den’s keeper. Public releases carry his signature, including releases prepared by his agents.
 
 ```sh
 tools/keep.py run HOME        # what the job runs: publish what may go in by itself. With an ID, also that upload

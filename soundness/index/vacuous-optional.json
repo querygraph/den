@@ -1,0 +1,23 @@
+{
+  "name": "vacuous-optional",
+  "versions": [
+    {
+      "version": "0.88.0",
+      "module": "vacuous/optional",
+      "origin": "https://github.com/propensive/soundness",
+      "license": "Apache-2.0",
+      "description": "Optional values and Unset. See why a flat optional loses the difference between keep and clear.",
+      "files": {
+        "Check.scala": "96b9ca837311f5ba9ff9d3f7059f1b72044facfd71258131d99cf39a756af02a",
+        "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "Proof.lean": "05c560e95a97a96d0341cb020a3e4cbfe36930ef7e03f4b420ebd2f0379756ba",
+        "evidence.json": "b897658dda4a080a3a88a7b742a1ac2e175aaf68f4bb5397595ffea5f770264a",
+        "vacuous-optional-0.88.0.jar": "c72a091086ce53cb9e67124fb25c2d2363bfc4962241e0d30279434b8b48e7c8",
+        "vacuous_optional.scala": "023fb911ba0b95029e368899979fd8066cf95b16ba8ca5e5b8db82fb815d6c7f"
+      },
+      "report": "2c0032a26145cb9b2d8312b0fe1e7ed6b02dc8e87bcd8e3ace1ccff3c4a541ba",
+      "published": 1798866639,
+      "yanked": null
+    }
+  ]
+}
