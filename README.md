@@ -6,11 +6,13 @@
 
 The den also has Rust crates. [Rox](https://github.com/querygraph/rox) checks those, and they aren't in this repository.
 
-## Soundness modules
+<a id="soundness-modules"></a>
 
-The [Soundness shelf](soundness/index) holds two library modules from the [Vacuous project](https://github.com/propensive/soundness/blob/0.88.0/build.tel#L4627-L4646). A **module with proved claims** carries the statement, scope and Lean proof of each claim. The JVM tests exercise the released JAR. The proofs cover hand-written models and establish no equivalence between those models and the bytecode.
+## Moxies
 
-| Module | What the model proves | JVM cases |
+We call a Soundness module in the den a **moxie**. The [Moxies shelf](soundness/index) holds two modules from the [Vacuous project](https://github.com/propensive/soundness/blob/0.88.0/build.tel#L4627-L4646). Each of these moxies carries the statement, scope and Lean proof of each claim. The JVM tests exercise the released JAR. The proofs cover hand-written models and establish no equivalence between those models and the bytecode.
+
+| Moxie | What the model proves | JVM cases |
 | --- | --- | ---: |
 | [`soundness:vacuous-optional`](soundness/pkg/vacuous-optional/0.88.0) | When keep and clear both become `Unset`, no decoder can recover both outcomes for a present value. | 65,792 |
 | [`soundness:vacuous-core`](soundness/pkg/vacuous-core/0.88.0) | For pure total functions and non-`Unset` payloads and mapped values, mapping with `let` then folding with `lay` gives the value of a single composed fold. | 65,792 |
